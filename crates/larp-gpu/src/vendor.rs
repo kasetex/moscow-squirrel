@@ -1167,6 +1167,17 @@ mod tests {
             ("host.rs", "let wine = on_wine();"),
             ("host.rs", "let wine = on_wine();"),
             ("nvprofile.rs", "if crate::host::on_wine() {"),
+            // vodka PRs #3517 and #2424, merged onto v0.7.7: their
+            // Wine/NVIDIA checks as the PRs were tested.
+            (
+                "barriers.rs",
+                "let limit = compute_run_limit(asked.as_deref(), larp_shader::emit::host_nvidia(), crate::host::on_wine());",
+            ),
+            ("rt.rs", "if crate::host::on_wine() {"),
+            (
+                "texevents.rs",
+                "*MODE.get_or_init(|| view_age_mode_of(std::env::var_os(\"LARP_VIEW_AGE\").as_deref(), crate::host::on_wine()))",
+            ),
             ("pipeline/blobs.rs", "if !crate::host::on_wine() {"),
             (
                 "pipeline/blobs.rs",
