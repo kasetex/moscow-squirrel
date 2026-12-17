@@ -1,6 +1,6 @@
 # moscow squirrel: the nerdy details
 
-v0.2 is vodka v0.7.7 plus ten open vodka prs, built on linux. the repo only keeps what that build needs, so vodka's docs, ci and windows launcher live [upstream](https://github.com/skuza-oss/vodka). back to the [main readme](../README.md).
+v0.2 is vodka v0.7.7 plus ten open vodka prs, built on linux. vodka's docs, ci and windows launcher aren't in this repo, they're [upstream](https://github.com/skuza-oss/vodka). back to the [main readme](../README.md).
 
 ## what's merged
 
@@ -22,13 +22,15 @@ the 2 gb shader heap from [#2769](https://github.com/skuza-oss/vodka/pull/2769) 
 
 ## merge notes
 
-most prs target v0.7.6 or an older main, so three needed hand merging:
+most prs target v0.7.6 or an older main, and three of them needed hand merging:
 
-- **#2424**: v0.7.7 batches texture view remakes. the merged `make_event_found` takes both the batch cache and #2424's `judged` flag, and notes the view's age after the view lands, made directly or copied from the batch scratch
-- **#3278**: v0.7.7 rewrote copy placement into `Look::room`. #3278's change there (size placement from the system budget, not the capped one) moved into it
-- **#3792**: #3278 added a near-budget tier (level 4) and a card-full tier (level 5) to the pressure code. both stay, and #3792's new values apply under them. #3277's near-budget test hard-coded the old level 2, so it now follows `CARD_OVER_MOST`
-- v0.7.7's vendor policy test wants wine/nvidia checks to go through `crate::vendor`. #3517, #2424 and #2777 are older than that rule, so their checks are allow-listed instead of rewired
-- #2777, #3120 and #3688 went in as their net pr diffs, one commit each under the pr author's name
+- #2424: v0.7.7 batches texture view remakes, so the merged `make_event_found` takes both the batch cache and #2424's `judged` flag. it notes the view's age once the view lands, whether it was made directly or copied from the batch scratch
+- #3278: v0.7.7 moved copy placement into `Look::room`, so #3278's change (size placement from the system budget, not the capped one) moved there too
+- #3792: #3278 added a near-budget tier (level 4) and a card-full tier (level 5) to the pressure code. both stay, with #3792's new values below them. #3277's near-budget test hard-coded the old level 2, so it now uses `CARD_OVER_MOST`
+
+v0.7.7's vendor policy test wants wine and nvidia checks to go through `crate::vendor`. #3517, #2424 and #2777 predate that rule, so their checks are allow-listed instead of rewired.
+
+#2777, #3120 and #3688 went in as their net pr diffs, one commit each under the pr author's name.
 
 ## tests
 
@@ -42,10 +44,10 @@ rtx 5070 12 gb, driver 580.196.07 (open), linux mint x11, series s profile, dlss
 | --- | --- | --- |
 | same prs on v0.7.6 | ge-proton11-17 | 42 min then a hang, then 2 h 07 min clean |
 | v0.1 | ge-proton11-19 | hung at 24 min, then at 3 min |
-| v0.1 | ge-proton11-17 | **3 h 17 min clean**, no driver warnings |
+| v0.1 | ge-proton11-17 | 3 h 17 min clean, no driver warnings |
 | v0.2 | ge-proton11-17 | not played yet |
 
-every hang was the same xid 109 (`CTX SWITCH TIMEOUT`) with plenty of vram free, so ge-proton11-19 looks like the problem there. driver 620 hung much sooner too, like [vodka #1050](https://github.com/skuza-oss/vodka/issues/1050).
+every hang was the same xid 109 (`CTX SWITCH TIMEOUT`) with plenty of vram free, so we blame ge-proton11-19 for those. driver 620 hung much sooner too, like [vodka #1050](https://github.com/skuza-oss/vodka/issues/1050).
 
 ## building it yourself
 
@@ -56,7 +58,7 @@ DXC=/path/to/dxc XWIN_ACCEPT_LICENSE=1 bash linux/build.sh
 bash moscow-squirrel/package.sh
 ```
 
-`XWIN_ACCEPT_LICENSE=1` accepts microsoft's crt/sdk license for the files `cargo-xwin` downloads, so read it first. `package.sh` lays the build out like a release in `~/Downloads/vodka-moscow-squirrel`, launcher kit in `kit/`. the first launch on a v0.7.7 build rebuilds shaders once.
+`XWIN_ACCEPT_LICENSE=1` accepts microsoft's crt/sdk license for the files `cargo-xwin` downloads, so read that license first. `package.sh` lays the build out like a release in `~/Downloads/vodka-moscow-squirrel`, with the launcher kit in `kit/`. the first launch of a v0.7.7 build rebuilds shaders once.
 
 ## the launcher kit
 
