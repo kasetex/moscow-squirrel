@@ -414,7 +414,7 @@ impl Pressure {
     pub(crate) fn step(&mut self, s: Sample) -> Option<u32> {
         self.since_lower = self.since_lower.saturating_add(1);
         // Use the same floor for raising and recovery. A return to the
-        // margin allows levels 4 and 3 to unwind while still holding 2.
+        // margin lets the levels above CARD_OVER_MOST unwind while it holds.
         let floor = if s.refused > 0 { MOST_PRESSURE } else { s.card_floor };
         if self.level < floor {
             self.calm = 0;
