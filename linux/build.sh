@@ -15,7 +15,7 @@ channel=${RUSTUP_TOOLCHAIN:-$(sed -n 's/^channel = "\([^"]*\)".*/\1/p' rust-tool
 export RUSTUP_AUTO_INSTALL=0 RUSTUP_TOOLCHAIN="$channel"
 for tool in rustup cargo cargo-xwin clang-cl llvm-lib lld-link "${DXC:-dxc}"; do
     if ! type -P "$tool" >/dev/null; then
-        echo "Missing $tool. See the source build instructions in linux/README.md." >&2
+        echo "Missing $tool. See "building it yourself" in moscow-squirrel/README.md." >&2
         exit 1
     fi
 done

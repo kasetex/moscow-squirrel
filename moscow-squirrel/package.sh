@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 # Assemble a runnable MOSCOW SQUIRREL folder from this checkout, laid out like an official
-# VODKA release (vodka.exe, linux/, scripts/, licenses/, shader-replace/), for linux/run.sh,
+# VODKA release (vodka.exe, linux/, licenses/, shader-replace/), for linux/run.sh,
 # plus the launcher kit in kit/.
 #
 #   bash moscow-squirrel/package.sh [DEST]     (default ~/Downloads/vodka-moscow-squirrel)
 #
 # Build first (see moscow-squirrel/README.md): target/x86_64-pc-windows-msvc/release/vodka.exe
-# and target/shader-replace/ must exist. Shaders are picked the way scripts/build-release.ps1
+# and target/shader-replace/ must exist. Shaders are picked the way VODKA's release script
 # picks them: every replacement source not listed in RETIRED, plus the Blackwell variant.
 # mods/, bindings.ini and d3dcompiler_47.dll are copied from an official VODKA folder if you
 # point FROM at one (FROM=~/Downloads/vodka-0.7.6 bash moscow-squirrel/package.sh).
@@ -17,11 +17,10 @@ exe=$repo/target/x86_64-pc-windows-msvc/release/vodka.exe
 [[ -f $exe ]] || { echo "build vodka.exe first (no $exe)" >&2; exit 1; }
 [[ ! -e $dest ]] || { echo "$dest exists: move it away or pick another DEST" >&2; exit 1; }
 
-mkdir -p "$dest"/{linux,scripts,licenses,shader-replace/nvidia-od}
-cp "$exe" "$repo"/{LICENSE,README.md,VODKA-README.md,CHANGELOG.md} "$dest/"
-cp "$repo"/linux/{run,setup,common}.sh "$repo/linux/README.md" "$dest/linux/"
+mkdir -p "$dest"/{linux,licenses,shader-replace/nvidia-od}
+cp "$exe" "$repo"/{LICENSE,README.md} "$dest/"
+cp "$repo"/linux/{run,setup,common}.sh "$dest/linux/"
 chmod +x "$dest"/linux/*.sh
-cp "$repo/scripts/get-runtimes.ps1" "$dest/scripts/"
 cp "$repo/crates/larp-gpu/d3d12ma/LICENSE.txt" "$dest/licenses/D3D12MA-LICENSE.txt"
 cp "$repo/crates/larp-gpu/d3d12ma/NOTICES.txt" "$dest/licenses/D3D12MA-NOTICES.txt"
 cp "$repo/crates/larp-ultrawide/CREDITS.txt" "$dest/licenses/VI-Ultrawide-CREDITS.txt"

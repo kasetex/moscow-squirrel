@@ -2,7 +2,7 @@
 
 # moscow squirrel: the nerdy details
 
-v0.1 is vodka v0.7.7 plus four open vodka prs, built on linux. back to the [main readme](../README.md).
+v0.2 is vodka v0.7.7 plus six open vodka prs, built on linux. the repo only keeps what that build needs, so vodka's docs, ci and windows launcher live [upstream](https://github.com/skuza-oss/vodka). back to the [main readme](../README.md).
 
 ## what's merged
 
@@ -12,6 +12,8 @@ v0.1 is vodka v0.7.7 plus four open vodka prs, built on linux. back to the [main
 | [#3517](https://github.com/skuza-oss/vodka/pull/3517) | OpusOfRivia | a full barrier every 64 compute dispatches, nvidia + wine only | `LARP_COMPUTE_RUN=0` |
 | [#3277](https://github.com/skuza-oss/vodka/pull/3277) + [#3278](https://github.com/skuza-oss/vodka/pull/3278) | Marukooh | frees empty heap blocks near the vram budget, and caps the budget at the card's real free memory through nvml | none |
 | [#3474](https://github.com/skuza-oss/vodka/pull/3474) | awages2017, porting larp #5573 | keeps command allocators on their own thread and retires worn-out ones | `LARP_ALLOCATOR_RESETS=0` |
+| [#3792](https://github.com/skuza-oss/vodka/pull/3792) (new in v0.2) | JD-Espinoza | treats cards with a budget under 12 gb as tight (it was 10), thins only the farthest textures when the card is just past its target, and waits ~1 s before each pressure step instead of 8 frames | none |
+| [#3894](https://github.com/skuza-oss/vodka/pull/3894) (new in v0.2) | subbon, adapting shiroaki193's #3213 | keeps promoted constant buffer rows dynamic so the nvidia driver can't read stale values mid-draw (brief color flicker) | none |
 
 the nvml cap from #3278 needs `nvml.dll`, which doesn't load under proton for us (error 126), so only the heap-block part of #3277 does anything here.
 
@@ -19,15 +21,16 @@ the 2 gb shader heap from [#2769](https://github.com/skuza-oss/vodka/pull/2769) 
 
 ## merge notes
 
-the prs target v0.7.6, so two of them needed hand merging onto v0.7.7:
+most prs target v0.7.6 or an older main, so three needed hand merging:
 
 - **#2424**: v0.7.7 batches texture view remakes. the merged `make_event_found` takes both the batch cache and #2424's `judged` flag, and notes the view's age after the view lands, made directly or copied from the batch scratch
 - **#3278**: v0.7.7 rewrote copy placement into `Look::room`. #3278's change there (size placement from the system budget, not the capped one) moved into it
+- **#3792**: #3278 added a near-budget tier (level 4) and a card-full tier (level 5) to the pressure code. both stay, and #3792's new values apply under them. #3277's near-budget test hard-coded the old level 2, so it now follows `CARD_OVER_MOST`
 - v0.7.7's vendor policy test wants wine/nvidia checks to go through `crate::vendor`. #3517 and #2424 are older than that rule, so their checks are allow-listed instead of rewired
 
 ## tests
 
-`larp-gpu` unit tests under ge-proton11-19's wine, with `LARP_VIEW_AGE=0`: 1500 pass, 2 fail. those 2 fail on plain v0.7.7 under wine too. with #2424's hold on, one more test fails because it expects no hold.
+unit tests under ge-proton11-17's wine, with `LARP_VIEW_AGE=0`: `larp-gpu` 1500 pass and 2 fail, `larp-shader` 291 pass. those 2 fail on plain v0.7.7 under wine too. with #2424's hold on, one more test fails because it expects no hold.
 
 ## how it's played
 
@@ -38,6 +41,7 @@ rtx 5070 12 gb, driver 580.196.07 (open), linux mint x11, series s profile, dlss
 | same prs on v0.7.6 | ge-proton11-17 | 42 min then a hang, then 2 h 07 min clean |
 | v0.1 | ge-proton11-19 | hung at 24 min, then at 3 min |
 | v0.1 | ge-proton11-17 | **3 h 17 min clean**, no driver warnings |
+| v0.2 | ge-proton11-17 | not played yet |
 
 every hang was the same xid 109 (`CTX SWITCH TIMEOUT`) with plenty of vram free, so ge-proton11-19 looks like the problem there. driver 620 hung much sooner too, like [vodka #1050](https://github.com/skuza-oss/vodka/issues/1050).
 
