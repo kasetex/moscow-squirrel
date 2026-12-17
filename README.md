@@ -1,5 +1,3 @@
-<p align="center"><img src="moscow-squirrel/logo.png" width="260" alt="moscow squirrel: a sugar glider holding a moscow mule"></p>
-
 # moscow squirrel
 
 the game on linux with way fewer gpu hangs. a [vodka](https://github.com/skuza-oss/vodka) build for proton + nvidia.

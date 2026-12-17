@@ -1,5 +1,3 @@
-<p align="center"><img src="logo.png" width="200" alt="moscow squirrel logo"></p>
-
 # moscow squirrel: the nerdy details
 
 v0.2 is vodka v0.7.7 plus ten open vodka prs, built on linux. the repo only keeps what that build needs, so vodka's docs, ci and windows launcher live [upstream](https://github.com/skuza-oss/vodka). back to the [main readme](../README.md).
