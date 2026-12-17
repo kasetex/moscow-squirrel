@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""GTA VI (VODKA, MOSCOW SQUIRREL build) launcher: start the game and an optional trainer,
+"""moscow squirrel launcher (VODKA on Linux): start the game and an optional trainer,
 and edit common settings.
 
 Launch options are kept in ~/.config/vodka-gta/launcher.json and passed to
@@ -202,7 +202,7 @@ def save_proton(path, prefix):
 # any other vodka-* folder with a vodka.exe is listed by its folder name.
 DOWNLOADS = HOME / "Downloads"
 BUILD_LABELS = {
-    "vodka-moscow-squirrel": "MOSCOW SQUIRREL (0.7.7 + #2424 #3517 #3278 #3474)",
+    "vodka-moscow-squirrel": "moscow squirrel v0.1 (0.7.7 + #2424 #3517 #3278 #3474)",
     "vodka-0.7.6": "0.7.6 (official)",
 }
 
@@ -233,7 +233,7 @@ def open_path(path):
 
 class LauncherWindow(Gtk.ApplicationWindow):
     def __init__(self, app):
-        super().__init__(application=app, title="GTA VI")
+        super().__init__(application=app, title="moscow squirrel")
         self.set_icon_name("vodka-gta")
         self.set_default_size(560, 720)
         self.cfg = load_config()
@@ -250,7 +250,7 @@ class LauncherWindow(Gtk.ApplicationWindow):
         head.pack_start(icon, False, False, 0)
         titles = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2, valign=Gtk.Align.CENTER)
         t = Gtk.Label(xalign=0)
-        t.set_markup("<span size='x-large' weight='bold'>GTA VI</span>  <span alpha='60%'>via VODKA</span>")
+        t.set_markup("<span size='x-large' weight='bold'>moscow squirrel</span>  <span alpha='60%'>VODKA on Linux</span>")
         self.status = Gtk.Label(xalign=0)
         titles.pack_start(t, False, False, 0)
         titles.pack_start(self.status, False, False, 0)
@@ -543,5 +543,5 @@ class LauncherApp(Gtk.Application):
 if __name__ == "__main__":
     GLib.set_prgname("vodka-gta-launcher")
     Gdk.set_program_class("vodka-gta-launcher")
-    GLib.set_application_name("GTA VI")
+    GLib.set_application_name("moscow squirrel")
     sys.exit(LauncherApp().run(sys.argv))

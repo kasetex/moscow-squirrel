@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Launch GTA VI through VODKA (MOSCOW SQUIRREL build) with settings tuned for an RTX 5070 (12 GB) on Linux.
+# Launch the game through VODKA (MOSCOW SQUIRREL build) with settings tuned for an RTX 5070 (12 GB) on Linux.
 # Set the game path once in ~/.config/vodka-gta/game.env (GAME=/path/to/game_scarlett_master.exe),
 # or pass GAME=... in the environment. install.sh writes game.env for you with --game.
 # Graphics options live in ~/.local/share/vodka/data/7952987A/settings.ini (or F10 in game).

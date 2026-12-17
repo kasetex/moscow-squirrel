@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Watch the kernel log for NVIDIA driver errors while GTA VI runs, and warn on the desktop.
+# Watch the kernel log for NVIDIA driver errors while the game runs, and warn on the desktop.
 #
 #   vodka-driver-watch                  follow the kernel log until Ctrl+C
 #   vodka-driver-watch --exit-with PID  follow it until process PID exits (vodka-gta uses this)
@@ -92,7 +92,7 @@ vram_report() {
 }
 
 notify() {   # notify URGENCY TITLE BODY
-    notify-send -u "$1" -a "GTA VI" -i dialog-warning "$2" "$3" 2>/dev/null || true
+    notify-send -u "$1" -a "moscow squirrel" -i dialog-warning "$2" "$3" 2>/dev/null || true
     [[ -f $sound ]] && { paplay "$sound" 2>/dev/null & } || true
 }
 

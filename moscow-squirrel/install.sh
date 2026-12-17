@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Install the MOSCOW SQUIRREL launcher kit for the current user:
 #   ~/.local/bin/vodka-gta, ~/.local/bin/vodka-driver-watch
-#   ~/.local/share/vodka-gta-launcher/launcher.py (+ icon) and a desktop entry "GTA VI"
+#   ~/.local/share/vodka-gta-launcher/launcher.py (+ icon) and a desktop entry "moscow squirrel"
 #
 #   bash moscow-squirrel/install.sh [--game /path/to/game_scarlett_master.exe]
 #
@@ -39,8 +39,8 @@ tmp=$(mktemp)
 cat > "$tmp" <<EOF
 [Desktop Entry]
 Type=Application
-Name=GTA VI
-Comment=GTA VI through VODKA (MOSCOW SQUIRREL build)
+Name=moscow squirrel
+Comment=The game through VODKA on Linux
 Exec=python3 $HOME/.local/share/vodka-gta-launcher/launcher.py
 Icon=vodka-gta
 Terminal=false

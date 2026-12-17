@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Assemble a runnable MOSCOW SQUIRREL folder from this checkout, laid out like an official
-# VODKA release (vodka.exe, linux/, scripts/, licenses/, shader-replace/), for linux/run.sh.
+# VODKA release (vodka.exe, linux/, scripts/, licenses/, shader-replace/), for linux/run.sh,
+# plus the launcher kit in kit/.
 #
 #   bash moscow-squirrel/package.sh [DEST]     (default ~/Downloads/vodka-moscow-squirrel)
 #
@@ -17,7 +18,7 @@ exe=$repo/target/x86_64-pc-windows-msvc/release/vodka.exe
 [[ ! -e $dest ]] || { echo "$dest exists: move it away or pick another DEST" >&2; exit 1; }
 
 mkdir -p "$dest"/{linux,scripts,licenses,shader-replace/nvidia-od}
-cp "$exe" "$repo"/{LICENSE,README.md,CHANGELOG.md} "$dest/"
+cp "$exe" "$repo"/{LICENSE,README.md,VODKA-README.md,CHANGELOG.md} "$dest/"
 cp "$repo"/linux/{run,setup,common}.sh "$repo/linux/README.md" "$dest/linux/"
 chmod +x "$dest"/linux/*.sh
 cp "$repo/scripts/get-runtimes.ps1" "$dest/scripts/"
@@ -58,5 +59,7 @@ if [[ -n ${FROM:-} ]]; then
         [[ -e $FROM/$f ]] && cp -a "$FROM/$f" "$dest/"
     done
 fi
+mkdir -p "$dest/kit"
+cp -r "$repo/moscow-squirrel"/{install.sh,bin,launcher} "$dest/kit/"
 git -C "$repo" log -1 --format='Built from %H (%s)' > "$dest/BUILD-NOTE.txt"
 echo "ready: $dest"
