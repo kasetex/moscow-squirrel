@@ -1388,9 +1388,10 @@ mod tests {
         let near = Sample { card_floor: f(13007).pressure_floor(), ..CALM };
         assert_eq!(near.card_floor, MOST_PRESSURE);
         let mut p = Pressure::default();
-        run(&mut p, OVER_TARGET, RAISE_FRAMES * 2);
-        assert_eq!(p.level, 2);
-        assert_eq!(run(&mut p, near, RAISE_FRAMES * 2), [3, 4]);
+        run(&mut p, OVER_TARGET, RAISE_FRAMES * CARD_OVER_MOST);
+        assert_eq!(p.level, CARD_OVER_MOST);
+        let raised: Vec<u32> = (CARD_OVER_MOST + 1..=MOST_PRESSURE).collect();
+        assert_eq!(run(&mut p, near, RAISE_FRAMES * (MOST_PRESSURE - CARD_OVER_MOST)), raised);
         assert_eq!(f(12455).pressure_floor(), 0);
         assert!(release_empty_blocks(f(13007)));
         assert!(!release_empty_blocks(f(12455)));
