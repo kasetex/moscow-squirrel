@@ -7,7 +7,7 @@ the game on linux with way fewer gpu hangs. a [vodka](https://github.com/skuza-o
 ## what you get on linux
 
 - fixes for the nvidia-under-wine hangs (xid 109 / xid 13), from open vodka prs on top of v0.7.7. most only switch on under wine
-- new in v0.2: less texture thinning late in a session on 12 gb cards, and a fix for brief color flicker on nvidia
+- new in v0.2: less texture thinning late in a session on 12 gb cards, extra trimming after big area changes, a ray tracing fix for nvidia under wine, a fix for brief color flicker on nvidia, and play logs with about 40x fewer lines (no more per-frame RSYNC errors)
 - 3 h 17 min without a crash on an rtx 5070 (ge-proton11-17, driver 580)
 - the 2 gb nvidia shader heap vodka sets through nvapi on windows, handed to dxvk-nvapi here instead
 - a gtk launcher: pick your proton and vodka build, change graphics settings, hit play
@@ -36,6 +36,9 @@ this is all [vodka](https://github.com/skuza-oss/vodka) by skuza and its contrib
 [#3474](https://github.com/skuza-oss/vodka/pull/3474) by awages2017,
 [#3792](https://github.com/skuza-oss/vodka/pull/3792) by JD-Espinoza,
 [#3894](https://github.com/skuza-oss/vodka/pull/3894) by subbon (adapting shiroaki193's [#3213](https://github.com/skuza-oss/vodka/pull/3213)),
+[#3120](https://github.com/skuza-oss/vodka/pull/3120) by omegalul9,
+[#3688](https://github.com/skuza-oss/vodka/pull/3688) by hodenbaer,
+[#2777](https://github.com/skuza-oss/vodka/pull/2777) by eth0ws,
 and the shader heap from [#2769](https://github.com/skuza-oss/vodka/pull/2769) by eth0ws.
 
 unofficial, not affiliated with vodka. gpl-3.0, same as vodka.

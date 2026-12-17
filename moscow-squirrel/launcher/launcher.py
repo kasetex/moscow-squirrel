@@ -202,7 +202,7 @@ def save_proton(path, prefix):
 # any other vodka-* folder with a vodka.exe is listed by its folder name.
 DOWNLOADS = HOME / "Downloads"
 BUILD_LABELS = {
-    "vodka-moscow-squirrel": "moscow squirrel v0.2 (0.7.7 + #2424 #3517 #3278 #3474 #3792 #3894)",
+    "vodka-moscow-squirrel": "moscow squirrel v0.2 (0.7.7 + 10 vodka prs)",
     "vodka-0.7.6": "0.7.6 (official)",
 }
 
