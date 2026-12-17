@@ -54,9 +54,11 @@ if [[ -z ${PROTON_VERB:-} && -d $prefix/pfx/drive_c ]]; then
     # runinprefix also skips Proton's prefix setup, which is where GE-Proton puts wine-nvml on
     # WINEDLLPATH. Without it vodka logs "nvml.dll did not load (error 126)" and budgets VRAM
     # with no view of what the rest of the card is using. Proton appends our WINEDLLPATH.
-    # PROTON_NVIDIA_NVML=0 turns it off (wine-nvml is still experimental).
+    # Opt in with PROTON_NVIDIA_NVML=1. Off by default: under vkd3d the device ceiling counts the
+    # driver's own ~900 MB twice, so vodka sat at "card full" pressure for minutes and the game
+    # hung (Xid 109) 15 min in on 2026-12-17; the same build without it ran 2 h clean.
     nvml_dir="$PROTONPATH/files/lib/wine/nvidia-libs/nvml/wine"
-    if [[ ${PROTON_NVIDIA_NVML:-1} != 0 && -f $nvml_dir/x86_64-windows/nvml.dll ]] \
+    if [[ ${PROTON_NVIDIA_NVML:-0} == 1 && -f $nvml_dir/x86_64-windows/nvml.dll ]] \
         && grep -q '^nvidia ' /proc/modules; then
         export WINEDLLPATH="${WINEDLLPATH:+$WINEDLLPATH:}$nvml_dir"
     fi

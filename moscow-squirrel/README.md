@@ -16,7 +16,7 @@ v0.2 is vodka v0.7.7 plus ten open vodka prs, built on linux. vodka's docs, ci a
 | [#3688](https://github.com/skuza-oss/vodka/pull/3688) (new in v0.2) | hodenbaer | after 128 mb of textures unload within 16 frames near the vram target, trims unused mip textures harder for up to 30 frames | none |
 | [#2777](https://github.com/skuza-oss/vodka/pull/2777) (new in v0.2) | eth0ws | logs streamline's `setDynamicMFGParams failed` once under wine instead of every frame. it was 98% of a 3 h play log | none |
 
-the nvml cap from #3278 needs `nvml.dll`. ge-proton ships one (wine-nvml), but the kit starts vodka with proton's `runinprefix`, which skips the setup that puts it on `WINEDLLPATH`, so it failed with error 126. `bin/vodka-gta` now adds that path itself on nvidia (`PROTON_NVIDIA_NVML=0` turns it off). we haven't seen the cap work in a real session yet. proton experimental doesn't ship wine-nvml, so there only the heap-block part of #3277 does anything.
+the nvml cap from #3278 needs `nvml.dll`. ge-proton ships one (wine-nvml), but the kit starts vodka with proton's `runinprefix`, which skips the setup that puts it on `WINEDLLPATH`, so it failed with error 126. `bin/vodka-gta` can add that path itself, but only if you set `PROTON_NVIDIA_NVML=1`. we tried it and it made things worse. under vkd3d, vodka only counts its own allocations as used, so the driver's ~900 MB on top shrinks the ceiling, and the 800 mb reserve comes off after that. the game sat at "card full" pressure with 1.2 gb still free and hung (xid 109) 15 min in. so it's off by default, and only the heap-block part of #3277 does anything.
 
 the 2 gb shader heap from [#2769](https://github.com/skuza-oss/vodka/pull/2769) (eth0ws) lives in the launcher kit as `DXVK_NVAPI_DRS_SETTINGS=0x1ABC0F=0x80000000`. set it to empty to turn it off.
 
@@ -46,6 +46,7 @@ rtx 5070 12 gb, driver 580.196.07 (open), linux mint x11, series s profile, dlss
 | v0.1 | ge-proton11-19 | hung at 24 min, then at 3 min |
 | v0.1 | ge-proton11-17 | 3 h 17 min clean, no driver warnings |
 | v0.2 | ge-proton11-17 | 2 h 02 min clean, no driver warnings, 6,715 log lines |
+| v0.2 + nvml | ge-proton11-17 | hung at 15 min (xid 109) after minutes at max pressure |
 
 every hang was the same xid 109 (`CTX SWITCH TIMEOUT`) with plenty of vram free, so we blame ge-proton11-19 for those. driver 620 hung much sooner too, like [vodka #1050](https://github.com/skuza-oss/vodka/issues/1050).
 
@@ -62,7 +63,7 @@ bash moscow-squirrel/package.sh
 
 ## the launcher kit
 
-- `bin/vodka-gta` runs the game through `linux/run.sh`. it backs up saves first, keeps 5 play logs, sets the shader heap, turns async compute off (`LARP_ASYNC_COMPUTE=1` brings it back), turns on crash diagnostics (`VODKA_DIAG=0` turns them off) and puts ge-proton's wine-nvml on the dll path
+- `bin/vodka-gta` runs the game through `linux/run.sh`. it backs up saves first, keeps 5 play logs, sets the shader heap, turns async compute off (`LARP_ASYNC_COMPUTE=1` brings it back), turns on crash diagnostics (`VODKA_DIAG=0` turns them off), and can put ge-proton's wine-nvml on the dll path (`PROTON_NVIDIA_NVML=1`, off by default)
 - `bin/vodka-driver-watch` warns on the desktop when nvidia memory errors start ([vodka #1203](https://github.com/skuza-oss/vodka/issues/1203)) and logs vram every 10 s. `--vram` sums up a session, `--report` counts driver errors per boot
 - `launcher/launcher.py` is a gtk 3 window for proton and build picks, console profile, frame cap, vsync, an optional trainer hook (`~/.local/bin/vodka-trainer`) and the common `settings.ini` options
 - `install.sh --game /path/to/game_scarlett_master.exe` puts all of that in `~/.local` with a "moscow squirrel" app entry. old files that differ get a `.bak` copy first
