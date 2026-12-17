@@ -45,7 +45,7 @@ rtx 5070 12 gb, driver 580.196.07 (open), linux mint x11, series s profile, dlss
 | same prs on v0.7.6 | ge-proton11-17 | 42 min then a hang, then 2 h 07 min clean |
 | v0.1 | ge-proton11-19 | hung at 24 min, then at 3 min |
 | v0.1 | ge-proton11-17 | 3 h 17 min clean, no driver warnings |
-| v0.2 | ge-proton11-17 | not played yet |
+| v0.2 | ge-proton11-17 | 2 h 02 min clean, no driver warnings, 6,715 log lines |
 
 every hang was the same xid 109 (`CTX SWITCH TIMEOUT`) with plenty of vram free, so we blame ge-proton11-19 for those. driver 620 hung much sooner too, like [vodka #1050](https://github.com/skuza-oss/vodka/issues/1050).
 

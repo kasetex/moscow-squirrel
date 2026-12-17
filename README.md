@@ -5,7 +5,7 @@ a [vodka](https://github.com/skuza-oss/vodka) build for playing the game on linu
 ## what you get
 
 - fixes for the hangs nvidia hits under wine (xid 109 and xid 13), from open vodka prs stacked on v0.7.7. most of them only switch on under wine
-- v0.1 ran 3 h 17 min without a crash on an rtx 5070 (ge-proton11-17, driver 580)
+- v0.1 ran 3 h 17 min and v0.2 ran 2 h 02 min without a crash on an rtx 5070 (ge-proton11-17, driver 580)
 - new in v0.2:
   - less texture thinning late in a session on 12 gb cards
   - harder trimming after big area changes
