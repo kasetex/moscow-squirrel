@@ -1,0 +1,86 @@
+#!/usr/bin/env bash
+# Launch GTA VI through VODKA (MOSCOW SQUIRREL build) with settings tuned for an RTX 5070 (12 GB) on Linux.
+# Set the game path once in ~/.config/vodka-gta/game.env (GAME=/path/to/game_scarlett_master.exe),
+# or pass GAME=... in the environment. install.sh writes game.env for you with --game.
+# Graphics options live in ~/.local/share/vodka/data/7952987A/settings.ini (or F10 in game).
+set -euo pipefail
+# Which vodka build runs: the launcher app passes VODKA_DIR; the default is the folder package.sh makes.
+VODKA_DIR="${VODKA_DIR:-$HOME/Downloads/vodka-moscow-squirrel}"
+if [[ -z ${GAME:-} && -f $HOME/.config/vodka-gta/game.env ]]; then
+    GAME=$(sed -n 's/^GAME=//p' "$HOME/.config/vodka-gta/game.env" | tail -1)
+fi
+[[ -n ${GAME:-} && -f $GAME ]] || { echo "vodka-gta: set GAME in ~/.config/vodka-gta/game.env (now: '${GAME:-}')" >&2; exit 1; }
+CONSOLE="${CONSOLE:-series-s}"   # CONSOLE=series-x vodka-gta for the bigger profile
+
+# Back up saves before every launch (keeps the newest 10).
+data="$HOME/.local/share/vodka/data/7952987A"
+backups="$HOME/.local/share/vodka/save-backups"
+if [[ -d $data/saves ]]; then
+    mkdir -p "$backups"
+    cp -a "$data/saves" "$backups/saves-$(date +%Y%m%d-%H%M%S)"
+    ls -1dt "$backups"/saves-* | tail -n +11 | xargs -r rm -rf --
+fi
+
+# Proton choice saved by the launcher app (PROTONPATH, WINEPREFIX), unless already set.
+if [[ -f $HOME/.config/vodka-gta/proton.env ]]; then
+    while IFS='=' read -r k v; do
+        if [[ ($k == PROTONPATH || $k == WINEPREFIX) && -z ${!k:-} && -n $v ]]; then export "$k=$v"; fi
+    done < "$HOME/.config/vodka-gta/proton.env"
+fi
+# GE-Proton11-7 crashed at startup in vkd3d-proton; larp ran fine on Proton Experimental.
+export PROTONPATH="${PROTONPATH:-$HOME/.steam/debian-installation/steamapps/common/Proton - Experimental}"
+export LARP_DLSS_PATH="$HOME/.local/share/vodka/dlss"
+export LARP_FSR_PATH="$HOME/.local/share/vodka/fsr"
+# NVIDIA Streamline 2.14.16 (vodka's pinned files, hashes checked): DLSS frame generation and Reflex.
+export LARP_STREAMLINE_DIR="$HOME/.local/share/vodka/streamline"
+# From vodka PR #2769: give the NVIDIA driver a 2 GB shader heap (vodka sets this itself on Windows
+# through NVAPI, which Proton lacks). Set DXVK_NVAPI_DRS_SETTINGS= (empty) to turn it off.
+export DXVK_NVAPI_DRS_SETTINGS="${DXVK_NVAPI_DRS_SETTINGS-0x1ABC0F=0x80000000}"
+export LARP_FRAME_RATE="${LARP_FRAME_RATE:-60}"
+export LARP_NO_TEARING="${LARP_NO_TEARING:-1}"
+# The host async compute queue was on when a GPU fault (Xid 13, out-of-bounds read in compute work)
+# crashed the game on 2026-12-13; keep it off for stability (LARP_ASYNC_COMPUTE=1 brings it back).
+export LARP_ASYNC_COMPUTE="${LARP_ASYNC_COMPUTE:-0}"
+
+# Proton Experimental starts programs through its steam.exe helper, which loses vodka's
+# output (an empty play.log). Once the prefix exists, start vodka.exe directly instead.
+prefix="${WINEPREFIX:-$HOME/.local/share/vodka/proton}"
+if [[ -z ${PROTON_VERB:-} && -d $prefix/pfx/drive_c ]]; then
+    export PROTON_VERB=runinprefix
+    # Without steam.exe, Wine picks its own D3D DLLs; use Proton's vkd3d-proton and DXVK copies
+    # in the prefix instead, all of them together (a built-in d3d11 on DXVK's dxgi aborts, as
+    # the trainer's overlay did), plus the nvapi pieces for DLSS.
+    export WINEDLLOVERRIDES="${WINEDLLOVERRIDES:+$WINEDLLOVERRIDES;}d3d12,d3d12core,d3d11,d3d10core,d3d9,dxgi,nvapi64,nvngx=n,b"
+fi
+
+# GPU crash diagnostics (VODKA_DIAG=0 turns them off). vkd3d-proton reports the faulting
+# address with VK_EXT_device_fault, and DRED records which GPU work was running.
+if [[ ${VODKA_DIAG:-1} == 1 ]]; then
+    export VKD3D_CONFIG="${VKD3D_CONFIG:-pipeline_library_app_cache},fault"
+    export VKD3D_DEBUG="${VKD3D_DEBUG:-err}"
+    export LARP_D3D12_DRED="${LARP_D3D12_DRED:-hw}"
+fi
+
+# Keep the last 5 play logs (play.log is the newest), so a crash log survives the next launch.
+logs="$HOME/.local/share/vodka"
+mkdir -p "$logs"
+for n in 4 3 2 1; do [[ -f $logs/play.log.$n ]] && mv -f "$logs/play.log.$n" "$logs/play.log.$((n + 1))"; done
+[[ -f $logs/play.log ]] && mv -f "$logs/play.log" "$logs/play.log.1"
+
+# Spotify Radio (Linux port): its bridge gives the mod Spotify over MPRIS + PipeWire. It exits with this
+# launch (same pid after exec) and puts Spotify back on the desktop when the game goes.
+if [[ -f $VODKA_DIR/mods/vi_radio.asi && -f $HOME/.local/share/vi-radio/vi_radio_bridge.py ]]; then
+    pkill -f 'vi_radio_bridge\.py' 2>/dev/null || true
+    setsid python3 "$HOME/.local/share/vi-radio/vi_radio_bridge.py" --exit-with $$ \
+        > "$logs/vi_radio_bridge.log" 2>&1 < /dev/null &
+fi
+
+# Warn on the desktop when NVIDIA driver memory errors start (vodka issue #1203), so there's time
+# to save before the crash. Errors land in ~/.local/share/vodka/driver-errors.log. VODKA_WATCH=0 turns it off.
+if [[ ${VODKA_WATCH:-1} == 1 && -x $HOME/.local/bin/vodka-driver-watch ]]; then
+    pkill -f 'vodka-driver-watch' 2>/dev/null || true
+    setsid "$HOME/.local/bin/vodka-driver-watch" --exit-with $$ > /dev/null 2>&1 < /dev/null &
+fi
+
+exec bash "$VODKA_DIR/linux/run.sh" "$GAME" -- --console "$CONSOLE" "$@" \
+    > >(tee "$logs/play.log") 2>&1

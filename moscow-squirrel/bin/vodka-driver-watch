@@ -1,0 +1,152 @@
+#!/usr/bin/env bash
+# Watch the kernel log for NVIDIA driver errors while GTA VI runs, and warn on the desktop.
+#
+#   vodka-driver-watch                  follow the kernel log until Ctrl+C
+#   vodka-driver-watch --exit-with PID  follow it until process PID exits (vodka-gta uses this)
+#   vodka-driver-watch --report [N]     count driver errors in each of the last N boots (default 10)
+#   vodka-driver-watch --vram [FILE]    summarize a VRAM log (default: the last session's)
+#
+# While watching it also logs VRAM every 10 s, total and per app, to vram.log next to
+# play.log (the previous session's moves to vram.log.1). VODKA_VRAM_LOG=0 turns that off.
+#
+# Background: the NVIDIA open kernel module fails to map GPU memory under vodka
+# ("intermapRegisterDmaMapping: Failed to insert new mapping node", vodka issue #1203).
+# Once those start, NV_ERR_NO_MEMORY and a "device removed" crash usually follow within
+# minutes, and sometimes the whole PC freezes. The first warning is the time to save and quit.
+set -uo pipefail
+
+log="$HOME/.local/share/vodka/driver-errors.log"
+sound=/usr/share/sounds/freedesktop/stereo/dialog-warning.oga
+renotify_secs=300   # after the first warning, repeat at most every 5 minutes
+vram_log="$HOME/.local/share/vodka/vram.log"
+vram_every=10       # seconds between VRAM samples
+
+# Kernel lines worth counting. Warning: the memory-mapping bug has started.
+# Critical: the driver ran out of memory, or the GPU faulted or fell off the bus.
+warn_re='intermapRegisterDmaMapping|gpu_vaspace\.c|NVRM:.*[Aa]ssert'
+crit_re='NV_ERR_NO_MEMORY|NVRM: Xid|fallen off the bus|NVRM:.*(BUG|Oops|RmInitAdapter failed)'
+any_re="$warn_re|$crit_re"
+
+report() {
+    local n=${1:-10}
+    printf '%-6s %-17s %-12s %8s %8s\n' boot started driver warnings critical
+    journalctl --list-boots --no-pager -q | tail -n "$n" | while read -r idx _id _day start_d start_t _rest; do
+        local k
+        k=$(journalctl -k -b "$idx" --no-pager -q -o cat 2>/dev/null)
+        local drv w c
+        drv=$(grep -oP 'NVIDIA UNIX .*?Kernel Module(?:\s+for \S+)?\s+\K[0-9.]+' <<<"$k" | head -1)
+        w=$(grep -cE "$warn_re" <<<"$k")
+        c=$(grep -cE "$crit_re" <<<"$k")
+        printf '%-6s %-17s %-12s %8s %8s\n' "$idx" "$start_d $start_t" "${drv:-?}" "$w" "$c"
+    done
+}
+
+# One line per sample: time, card total and per-app use in MiB, e.g.
+#   2026-12-16T12:30:00 used=9800 reserved=463 total=12227 | Xorg:222 cinnamon:50 vodka.exe:8900
+vram_sample() {
+    local gpu apps
+    gpu=$(nvidia-smi --query-gpu=memory.used,memory.reserved,memory.total --format=csv,noheader,nounits 2>/dev/null) || return
+    apps=$(nvidia-smi pmon -c 1 -s m 2>/dev/null | awk '!/^#/ && $4 ~ /^[0-9]+$/ {
+        name = $6; for (i = 7; i <= NF; i++) name = name "_" $i
+        printf "%s%s(%s):%s", (n++ ? " " : ""), name, $2, $4 }')
+    IFS=', ' read -r used reserved total <<<"$gpu"
+    echo "$(date +%Y-%m-%dT%H:%M:%S) used=$used reserved=$reserved total=$total | $apps"
+}
+
+vram_logger() {
+    [[ -f $vram_log ]] && mv -f "$vram_log" "$vram_log.1"
+    while true; do vram_sample >>"$vram_log"; sleep "$vram_every"; done
+}
+
+# Summarize a VRAM log: each app's low and high, and the biggest jumps in card use
+# with the apps that moved most in the same 10 s.
+vram_report() {
+    local file=${1:-$vram_log}
+    [[ -f $file ]] || { echo "no VRAM log at $file" >&2; exit 1; }
+    awk '
+    { t = $1; split($2, u, "="); used = u[2]; split($4, tt, "="); total = tt[2]
+      delete now
+      for (i = 6; i <= NF; i++) { k = $i; sub(/:[0-9]+$/, "", k); v = $i; sub(/.*:/, "", v); now[k] = v + 0
+        if (!(k in lo) || now[k] < lo[k]) lo[k] = now[k]
+        if (!(k in hi) || now[k] > hi[k]) { hi[k] = now[k]; hit[k] = t } }
+      if (NR == 1) { first = t; minu = maxu = used }
+      if (used < minu) minu = used
+      if (used > maxu) { maxu = used; maxt = t }
+      if (NR > 1) {
+        d = used - pu; mover = ""; best = 0
+        for (k in now) { dk = now[k] - ((k in prev) ? prev[k] : 0); if ((dk < 0 ? -dk : dk) > (best < 0 ? -best : best)) { best = dk; mover = k } }
+        for (k in prev) if (!(k in now) && prev[k] > (best < 0 ? -best : best)) { best = -prev[k]; mover = k " (closed)" }
+        jump[NR] = sprintf("%s  card %+6d MiB  (%d -> %d)   biggest mover: %s %+d", t, d, pu, used, mover, best); jd[NR] = d
+      }
+      pu = used; delete prev; for (k in now) prev[k] = now[k]; last = t; n = NR }
+    END {
+      printf "%d samples, %s to %s; card total %d MiB\n", n, first, last, total
+      printf "card use: low %d, high %d MiB (at %s)\n\n", minu, maxu, maxt
+      print "per app (MiB): low -> high, when it peaked"
+      for (k in hi) printf "  %-34s %6d -> %6d   %s\n", k, lo[k], hi[k], hit[k]
+      print "\nbiggest jumps between samples:"
+      for (r = 0; r < 8; r++) { b = 0; bi = 0
+        for (i in jd) if ((jd[i] < 0 ? -jd[i] : jd[i]) > b) { b = (jd[i] < 0 ? -jd[i] : jd[i]); bi = i }
+        if (!bi || b < 100) break; print "  " jump[bi]; delete jd[bi] }
+    }' "$file"
+}
+
+notify() {   # notify URGENCY TITLE BODY
+    notify-send -u "$1" -a "GTA VI" -i dialog-warning "$2" "$3" 2>/dev/null || true
+    [[ -f $sound ]] && { paplay "$sound" 2>/dev/null & } || true
+}
+
+watch() {
+    local exit_with=${1:-}
+    mkdir -p "$(dirname "$log")"
+    echo "$(date -Is) watching (driver $(cat /sys/module/nvidia/version 2>/dev/null || echo '?'))" >>"$log"
+
+    local warns=0 crits=0 last_note=0 sent_crit=0 vram_pid=
+    if [[ ${VODKA_VRAM_LOG:-1} == 1 ]] && command -v nvidia-smi >/dev/null; then
+        vram_logger & vram_pid=$!
+    fi
+    # -n 0: only new lines from now on.
+    coproc JOURNAL { exec journalctl -k -f -n 0 -o short-iso --no-pager -q; }
+    trap 'kill "$JOURNAL_PID" $vram_pid 2>/dev/null; echo "$(date -Is) stopped: $warns warnings, $crits critical" >>"$log"' EXIT
+    trap 'exit 0' INT TERM
+
+    while true; do
+        local line= rc=0
+        IFS= read -r -t 5 line <&"${JOURNAL[0]}" || rc=$?
+        if (( rc )); then
+            (( rc > 128 )) || exit 0                                   # journalctl ended
+            [[ -n $exit_with ]] && ! kill -0 "$exit_with" 2>/dev/null && exit 0
+            continue
+        fi
+        [[ $line =~ $any_re ]] || continue
+        echo "$line" >>"$log"
+        local now=$SECONDS
+        if [[ $line =~ $crit_re ]]; then
+            (( crits++ ))
+            if (( !sent_crit )); then
+                sent_crit=1 last_note=$now
+                notify critical "GPU driver ran out of memory" \
+                    "A crash is likely any second. Save now if you still can, then quit and restart the game."
+            fi
+        else
+            (( warns++ ))
+            if (( warns == 1 )); then
+                last_note=$now
+                notify critical "GPU driver errors started" \
+                    "The NVIDIA memory-mapping bug just kicked in. Save soon and restart the game to be safe."
+            elif (( now - last_note >= renotify_secs )); then
+                last_note=$now
+                notify normal "GPU driver errors: $warns so far" "Still happening. Save and restart when you can."
+            fi
+        fi
+    done
+}
+
+case "${1:-}" in
+    --report) report "${2:-10}" ;;
+    --vram) vram_report "${2:-}" ;;
+    --exit-with) [[ -n ${2:-} ]] || { echo "usage: $0 --exit-with PID" >&2; exit 2; }; watch "$2" ;;
+    "") watch ;;
+    -h|--help) sed -n '2,11p' "$0" | sed 's/^# \{0,1\}//' ;;
+    *) echo "unknown option: $1 (try --help)" >&2; exit 2 ;;
+esac

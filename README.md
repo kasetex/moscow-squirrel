@@ -1,3 +1,13 @@
+<p align="center"><img src="moscow-squirrel/logo.png" width="240" alt="MOSCOW SQUIRREL logo: a sugar glider holding a Moscow mule"></p>
+
+> ## MOSCOW SQUIRREL
+> This is **MOSCOW SQUIRREL**, an unofficial personal fork: VODKA v0.7.7 plus open PRs
+> [#2424](https://github.com/skuza-oss/vodka/pull/2424), [#3517](https://github.com/skuza-oss/vodka/pull/3517),
+> [#3278](https://github.com/skuza-oss/vodka/pull/3278) (+[#3277](https://github.com/skuza-oss/vodka/pull/3277)) and
+> [#3474](https://github.com/skuza-oss/vodka/pull/3474), aimed at the NVIDIA-under-Proton GPU hangs, with a Linux launcher kit.
+> What's merged, how, test results and build steps: **[moscow-squirrel/README.md](moscow-squirrel/README.md)**.
+> For the real thing, go to [skuza-oss/vodka](https://github.com/skuza-oss/vodka). Everything below is VODKA's own README.
+
 # VODKA
 
 **[💬 Join VODKA on Fluxer](https://fluxer.gg/KWtkSeP9)** · **[☕ Support on Ko-fi](https://ko-fi.com/skuza)**
