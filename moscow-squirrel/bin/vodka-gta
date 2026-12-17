@@ -51,6 +51,15 @@ if [[ -z ${PROTON_VERB:-} && -d $prefix/pfx/drive_c ]]; then
     # in the prefix instead, all of them together (a built-in d3d11 on DXVK's dxgi aborts, as
     # the trainer's overlay did), plus the nvapi pieces for DLSS.
     export WINEDLLOVERRIDES="${WINEDLLOVERRIDES:+$WINEDLLOVERRIDES;}d3d12,d3d12core,d3d11,d3d10core,d3d9,dxgi,nvapi64,nvngx=n,b"
+    # runinprefix also skips Proton's prefix setup, which is where GE-Proton puts wine-nvml on
+    # WINEDLLPATH. Without it vodka logs "nvml.dll did not load (error 126)" and budgets VRAM
+    # with no view of what the rest of the card is using. Proton appends our WINEDLLPATH.
+    # PROTON_NVIDIA_NVML=0 turns it off (wine-nvml is still experimental).
+    nvml_dir="$PROTONPATH/files/lib/wine/nvidia-libs/nvml/wine"
+    if [[ ${PROTON_NVIDIA_NVML:-1} != 0 && -f $nvml_dir/x86_64-windows/nvml.dll ]] \
+        && grep -q '^nvidia ' /proc/modules; then
+        export WINEDLLPATH="${WINEDLLPATH:+$WINEDLLPATH:}$nvml_dir"
+    fi
 fi
 
 # GPU crash diagnostics (VODKA_DIAG=0 turns them off). vkd3d-proton reports the faulting
