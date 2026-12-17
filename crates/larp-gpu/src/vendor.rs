@@ -1203,6 +1203,8 @@ mod tests {
             ),
             ("shader_replace.rs", "crate::host::on_wine(),"),
             ("streamline.rs", "if !crate::host::on_wine() {"),
+            // vodka PR #2777 (RSYNC log spam), merged onto v0.7.7: older than this rule.
+            ("streamline.rs", "match classify_streamline_log(kind, text, crate::host::on_wine(), &WINE_RSYNC_SPAM_NOTED) {"),
             ("watch.rs", "None if crate::host::on_wine() => 20.0,"),
             (
                 "shader/emit/bitcode/opt.rs",

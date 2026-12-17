@@ -571,10 +571,10 @@ enum StreamlineLogAction {
 fn classify_streamline_log(
     kind: u32,
     text: &str,
-    on_wine: bool,
+    wine: bool,
     noted: &std::sync::atomic::AtomicBool,
 ) -> StreamlineLogAction {
-    if kind == 2 && is_wine_rsync_spam(text) && on_wine {
+    if kind == 2 && is_wine_rsync_spam(text) && wine {
         if !noted.swap(true, Relaxed) {
             StreamlineLogAction::EmitOnceSuppressed
         } else {
