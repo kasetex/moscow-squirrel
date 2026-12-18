@@ -1,6 +1,6 @@
 # moscow squirrel: the nerdy details
 
-v0.2 is vodka v0.7.7 plus ten open vodka prs, built on linux. vodka's docs, ci and windows launcher aren't in this repo, they're [upstream](https://github.com/skuza-oss/vodka). back to the [main readme](../README.md).
+v0.2.4 is vodka v0.7.7 plus twelve open vodka prs and one fix from a vodka issue, built on linux. vodka's docs, ci and windows launcher aren't in this repo, they're [upstream](https://github.com/skuza-oss/vodka). back to the [main readme](../README.md).
 
 ## what's merged
 
@@ -15,6 +15,9 @@ v0.2 is vodka v0.7.7 plus ten open vodka prs, built on linux. vodka's docs, ci a
 | [#3120](https://github.com/skuza-oss/vodka/pull/3120) (new in v0.2) | omegalul9 | on nvidia under wine, rebuilds a ray tracing structure instead of refitting it when its triangle indices may have changed, which vulkan doesn't allow. refits still happen when the uploads provably match | none |
 | [#3688](https://github.com/skuza-oss/vodka/pull/3688) (new in v0.2) | hodenbaer | after 128 mb of textures unload within 16 frames near the vram target, trims unused mip textures harder for up to 30 frames | none |
 | [#2777](https://github.com/skuza-oss/vodka/pull/2777) (new in v0.2) | eth0ws | logs streamline's `setDynamicMFGParams failed` once under wine instead of every frame. it was 98% of a 3 h play log | none |
+| [#3999](https://github.com/skuza-oss/vodka/pull/3999) (new in v0.2.4) | HombaGay420 | stops the raw srv cache from leaking dynamic descriptor slots ([#3971](https://github.com/skuza-oss/vodka/issues/3971)) | none |
+| [#3961](https://github.com/skuza-oss/vodka/pull/3961) (new in v0.2.4) | Vivi190 | when the device is found removed outside a submission, still reports dred data and the work in flight | none |
+| [#2652](https://github.com/skuza-oss/vodka/issues/2652) split (new in v0.2.4) | CoverRat, group counts by mirjomi | runs three indirect passes through the existing split. one asks for 65,536 groups at any size, one over d3d12's limit, and two go over it at big render sizes | none |
 
 the nvml cap from #3278 needs `nvml.dll`. ge-proton ships one (wine-nvml), but the kit starts vodka with proton's `runinprefix`, which skips the setup that puts it on `WINEDLLPATH`, so it failed with error 126. `bin/vodka-gta` can add that path itself, but only if you set `PROTON_NVIDIA_NVML=1`. we tried it and it made things worse. under vkd3d, vodka only counts its own allocations as used, so the driver's ~900 MB on top shrinks the ceiling, and the 800 mb reserve comes off after that. the game sat at "card full" pressure with 1.2 gb still free and hung (xid 109) 15 min in. so it's off by default, and only the heap-block part of #3277 does anything.
 
@@ -47,6 +50,8 @@ rtx 5070 12 gb, driver 580.196.07 (open), linux mint x11, series s profile, dlss
 | v0.1 | ge-proton11-17 | 3 h 17 min clean, no driver warnings |
 | v0.2 | ge-proton11-17 | 2 h 02 min clean, no driver warnings, 6,715 log lines |
 | v0.2 + nvml | ge-proton11-17 | hung at 15 min (xid 109) after minutes at max pressure |
+| v0.2.1 | ge-proton11-17 | two xid 109 hangs and a game crash in one afternoon, then two 40 min runs |
+| v0.2.3 (v0.2.1 + #3999 + #3961) | ge-proton11-17 | hung at 2 min (xid 109) on its first launch |
 
 every hang was the same xid 109 (`CTX SWITCH TIMEOUT`) with plenty of vram free, so we blame ge-proton11-19 for those. driver 620 hung much sooner too, like [vodka #1050](https://github.com/skuza-oss/vodka/issues/1050).
 

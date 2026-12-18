@@ -12,6 +12,10 @@ a [vodka](https://github.com/skuza-oss/vodka) build for playing the game on linu
   - a ray tracing fix for nvidia under wine
   - a fix for brief color flicker on nvidia
   - play logs about 40x shorter, since the RSYNC error that fired every frame now logs once
+- new in v0.2.4:
+  - a fix for texture slots leaking over a long session
+  - gpu crash reports now list what the card was running when it hung
+  - three passes that ask the gpu for more work groups than it allows now run in parts
 - the 2 gb shader heap vodka asks nvapi for on windows, set through dxvk-nvapi here
 - a gtk launcher where you pick your proton and vodka build and tweak graphics before you hit play
 - a save backup before every launch, and your last 5 play logs
@@ -42,6 +46,9 @@ everything here is [vodka](https://github.com/skuza-oss/vodka), by skuza and its
 [#3120](https://github.com/skuza-oss/vodka/pull/3120) by omegalul9,
 [#3688](https://github.com/skuza-oss/vodka/pull/3688) by hodenbaer,
 [#2777](https://github.com/skuza-oss/vodka/pull/2777) by eth0ws,
+[#3999](https://github.com/skuza-oss/vodka/pull/3999) by HombaGay420,
+[#3961](https://github.com/skuza-oss/vodka/pull/3961) by Vivi190,
+the split from [#2652](https://github.com/skuza-oss/vodka/issues/2652) by CoverRat (group counts by mirjomi),
 and the shader heap from [#2769](https://github.com/skuza-oss/vodka/pull/2769) by eth0ws.
 
 unofficial and not affiliated with vodka. gpl-3.0, same as vodka.
